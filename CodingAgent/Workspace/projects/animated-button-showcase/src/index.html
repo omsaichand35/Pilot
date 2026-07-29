@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Button Showcase</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <a href="#main" class="skip-link">Skip to main content</a>
+
+    <header class="site-header">
+        <div class="header-content">
+            <div class="header-text">
+                <h1>Animated Button Showcase</h1>
+                <p class="description">Production-ready CSS animation patterns for buttons — copy, adapt, ship.</p>
+            </div>
+            <div class="header-controls">
+                <button id="theme-toggle" class="theme-toggle" aria-label="Cycle theme: dark, light, system" type="button">
+                    <svg class="icon-sun" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></g></svg>
+                    <svg class="icon-moon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    <svg class="icon-system" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><rect x="2" y="3" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="21" x2="16" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="17" x2="12" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+                <div id="reduced-motion-indicator" class="reduced-motion-indicator" aria-live="polite" aria-atomic="true">
+                    <span class="rm-badge" data-state="normal">Motion: Normal</span>
+                    <button id="rm-toggle" class="rm-toggle" type="button" aria-label="Force reduced motion">Force Reduced</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="showcase">
+        <section id="cat-hover" class="category-section" aria-labelledby="cat-hover-title">
+            <h2 id="cat-hover-title" class="category-title">Hover & Focus Animations</h2>
+            <p class="category-desc">Subtle feedback on hover/focus — no layout shift, respects reduced motion.</p>
+            <div class="demo-grid" data-category="hover"></div>
+        </section>
+
+        <section id="cat-click" class="category-section" aria-labelledby="cat-click-title">
+            <h2 id="cat-click-title" class="category-title">Click & Press Animations</h2>
+            <p class="category-desc">Tactile response on press — spring, morph, burst, shuffle.</p>
+            <div class="demo-grid" data-category="click"></div>
+        </section>
+
+        <section id="cat-loading" class="category-section" aria-labelledby="cat-loading-title">
+            <h2 id="cat-loading-title" class="category-title">Loading & Async States</h2>
+            <p class="category-desc">Inline spinners, progress fill, skeleton — all CSS, no extra DOM.</p>
+            <div class="demo-grid" data-category="loading"></div>
+        </section>
+
+        <section id="cat-transition" class="category-section" aria-labelledby="cat-transition-title">
+            <h2 id="cat-transition-title" class="category-title">State Transitions</h2>
+            <p class="category-desc">Flip, swap, morph — smooth transitions between distinct states.</p>
+            <div class="demo-grid" data-category="transition"></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>Built with vanilla HTML, CSS & JS. No frameworks, no build step.</p>
+        <p><a href="https://github.com" target="_blank" rel="noopener">View on GitHub</a> · MIT License</p>
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

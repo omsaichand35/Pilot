@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graph Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Graph Calculator</h1>
+    </header>
+    <div class="main">
+      <aside class="panel">
+        <div class="function-inputs" id="functionInputs"></div>
+        <button class="btn" id="addFunction">+ Add Function</button>
+        <div class="controls">
+          <label><input type="checkbox" id="showGrid" checked> Grid</label>
+          <label><input type="checkbox" id="showAxes" checked> Axes</label>
+          <label><input type="checkbox" id="showLabels" checked> Labels</label>
+        </div>
+        <div class="viewport">
+          <div class="control-row">
+            <span>X: [</span>
+            <input type="number" id="xMin" value="-10" step="1">
+            <span>,</span>
+            <input type="number" id="xMax" value="10" step="1">
+            <span>]</span>
+          </div>
+          <div class="control-row">
+            <span>Y: [</span>
+            <input type="number" id="yMin" value="-10" step="1">
+            <span>,</span>
+            <input type="number" id="yMax" value="10" step="1">
+            <span>]</span>
+          </div>
+          <button class="btn" id="fitView">Fit View</button>
+          <button class="btn secondary" id="resetView">Reset</button>
+        </div>
+      </aside>
+      <section class="canvas-wrapper">
+        <canvas id="graphCanvas"></canvas>
+        <div class="tooltip" id="tooltip"></div>
+      </section>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

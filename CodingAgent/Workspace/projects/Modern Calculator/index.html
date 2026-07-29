@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="calculator" role="application" aria-label="Calculator">
+        <div class="display" id="display" aria-live="polite" aria-atomic="true">0</div>
+        <div class="buttons" role="group" aria-label="Calculator buttons">
+            <button class="btn clear" data-action="clear" title="Clear (Escape/C)">C</button>
+            <button class="btn operator" data-action="delete" title="Delete (Backspace)">⌫</button>
+            <button class="btn operator" data-action="percent" title="Percent (%)">%</button>
+            <button class="btn operator" data-action="divide" title="Divide (/)">÷</button>
+            <button class="btn number" data-value="7" title="7">7</button>
+            <button class="btn number" data-value="8" title="8">8</button>
+            <button class="btn number" data-value="9" title="9">9</button>
+            <button class="btn operator" data-action="multiply" title="Multiply (*)">×</button>
+            <button class="btn number" data-value="4" title="4">4</button>
+            <button class="btn number" data-value="5" title="5">5</button>
+            <button class="btn number" data-value="6" title="6">6</button>
+            <button class="btn operator" data-action="subtract" title="Subtract (-)">−</button>
+            <button class="btn number" data-value="1" title="1">1</button>
+            <button class="btn number" data-value="2" title="2">2</button>
+            <button class="btn number" data-value="3" title="3">3</button>
+            <button class="btn operator" data-action="add" title="Add (+)">+</button>
+            <button class="btn number" data-value="0" title="0">0</button>
+            <button class="btn number" data-value="." title="Decimal (.)">.</button>
+            <button class="btn equals" data-action="equals" title="Equals (Enter/=)">=</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

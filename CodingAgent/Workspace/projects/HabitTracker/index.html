@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Habit Tracker - Build better habits with daily tracking">
+    <title>Habit Tracker</title>
+    <link rel="stylesheet" href="src/styles/main.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>Habit Tracker</h1>
+            <button id="add-habit-btn" class="btn btn-primary" aria-label="Add new habit">+ Add Habit</button>
+        </header>
+        
+        <nav class="filters" role="tablist" aria-label="Filter habits">
+            <button role="tab" class="filter-btn active" data-filter="all" aria-selected="true">All <span class="filter-count" aria-live="polite">0</span></button>
+            <button role="tab" class="filter-btn" data-filter="active" aria-selected="false">Active <span class="filter-count" aria-live="polite">0</span></button>
+            <button role="tab" class="filter-btn" data-filter="completed" aria-selected="false">Completed <span class="filter-count" aria-live="polite">0</span></button>
+        </nav>
+        
+        <main id="habits-list" class="habits-list" role="list" aria-label="Habits"></main>
+    </div>
+
+    <dialog id="habit-modal" class="modal" aria-modal="true" aria-labelledby="modal-title">
+        <form id="habit-form" class="modal-content" novalidate>
+            <header class="modal-header">
+                <h2 id="modal-title">Add Habit</h2>
+                <button type="button" class="modal-close" aria-label="Close modal">&times;</button>
+            </header>
+            <input type="hidden" id="habit-id">
+            
+            <div class="form-group">
+                <label for="habit-name">Habit Name</label>
+                <input type="text" id="habit-name" name="name" required maxlength="50" placeholder="e.g., Drink 8 glasses of water" autocomplete="off">
+            </div>
+            
+            <div class="form-group">
+                <label for="habit-frequency">Frequency (days/week)</label>
+                <input type="number" id="habit-frequency" name="frequency" min="1" max="7" value="7" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="habit-color">Color</label>
+                <div class="color-picker" role="radiogroup" aria-label="Habit color" id="color-picker">
+                    <input type="radio" name="color" id="color-1" value="#3b82f6" checked>
+                    <label for="color-1" style="--color: #3b82f6" aria-label="Blue"></label>
+                    <input type="radio" name="color" id="color-2" value="#10b981">
+                    <label for="color-2" style="--color: #10b981" aria-label="Emerald"></label>
+                    <input type="radio" name="color" id="color-3" value="#f59e0b">
+                    <label for="color-3" style="--color: #f59e0b" aria-label="Amber"></label>
+                    <input type="radio" name="color" id="color-4" value="#ef4444">
+                    <label for="color-4" style="--color: #ef4444" aria-label="Red"></label>
+                    <input type="radio" name="color" id="color-5" value="#8b5cf6">
+                    <label for="color-5" style="--color: #8b5cf6" aria-label="Violet"></label>
+                    <input type="radio" name="color" id="color-6" value="#ec4899">
+                    <label for="color-6" style="--color: #ec4899" aria-label="Pink"></label>
+                </div>
+            </div>
+            
+            <footer class="modal-footer">
+                <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </footer>
+        </form>
+    </dialog>
+
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="src/js/app.js"></script>
+</body>
+</html>

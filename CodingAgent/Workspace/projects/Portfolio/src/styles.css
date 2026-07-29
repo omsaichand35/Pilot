@@ -1,0 +1,157 @@
+:root {
+    --color-bg: #0f0f0f;
+    --color-surface: rgba(255, 255, 255, 0.08);
+    --color-primary: #4e9af1;
+    --color-text: #e0e0e0;
+    --color-muted: #a0a0a0;
+    --blur: 12px;
+    --radius: 12px;
+    --transition: 0.3s ease;
+}
+
+[data-theme="light"] {
+    --color-bg: #f5f5f5;
+    --color-surface: rgba(0, 0, 0, 0.08);
+    --color-text: #212121;
+    --color-muted: #555555;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    font-family: system-ui, sans-serif;
+    background: var(--color-bg);
+    color: var(--color-text);
+    transition: background var(--transition), color var(--transition);
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Navbar - glassmorphic */
+.navbar {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    backdrop-filter: blur(var(--blur));
+    background: var(--color-surface);
+    padding: 0.8rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 1000;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.nav-brand {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--color-primary
+",
+    "length": 10470
+  }, {"path": "src/app.js", "language": "javascript", "content": "document.addEventListener('DOMContentLoaded', () => {
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('theme-toggle');
+    const yearSpan = document.getElementById('year');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const projectsGrid = document.getElementById('projects-grid');
+    const contactSection = document.getElementById('contact');
+    const contactForm = document.getElementById('contact-form');
+    const formStatus = document.getElementById('form-status');
+
+    // Set current year
+    yearSpan.textContent = new Date().getFullYear();
+
+    // Theme handling
+    const savedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initialTheme = savedTheme || (prefersDark ? 'dark' : 'light');
+    setTheme(initialTheme);
+
+    themeToggle.addEventListener('click', () => {
+        const newTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        setTheme(newTheme);
+    });
+
+    function setTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+    }
+
+    // Load projects
+    fetch('src/data/projects.json')
+        .then(res => res.json())
+        .then(data => {
+            window.allProjects = data;
+            displayProjects(data);
+
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    const category = button.getAttribute('data-category');
+                    const filtered = category === 'all'
+                        ? data
+                        : data.filter(project => project.category === category);
+                    displayProjects(filtered);
+                });
+            });
+        })
+        .catch(err => {
+            console.error('Failed to load projects:', err);
+            projectsGrid.innerHTML = '<p>Error loading projects.</p>';
+        });
+
+    function displayProjects(projects) {
+        projectsGrid.innerHTML = projects.map(project => `
+            <div class="project-card">
+                <img src="${project.image}" alt="${project.title}">
+                <h3>${project.title}</h3>
+                <p>${project.description}</p>
+                <a href="${project.link}" target="_blank" rel="noopener" class="btn">View Project</a>
+            </div>
+        `).join('');
+    }
+
+    // Load contact section
+    fetch('src/components/contact.html')
+        .then(response => response.text())
+        .then(html => {
+            contactSection.innerHTML = html;
+            // Re-get form elements after loading
+            setupContactForm();
+        })
+        .catch(err => {
+            console.error('Failed to load contact section:', err);
+            contactSection.innerHTML = '<p>Error loading contact section.</p>';
+        });
+
+    function setupContactForm() {
+        const form = document.getElementById('contact-form');
+        const status = document.getElementById('form-status');
+
+        if (!form || !status) return;
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            status.textContent = 'Sending...';
+            status.style.color = var(--color-primary);
+
+            // Simulate form submission
+            setTimeout(() => {
+                status.textContent = 'Message sent! Thank you for reaching out.';
+                status.style.color = '#4caf50';
+                form.reset();
+            }, 1500);
+        });
+    }
+});
