@@ -7,6 +7,7 @@ from Agents.CodingAgent.Agents.CodeAgent.coding_agent import coding_agent
 from Agents.CodingAgent.Agents.CodeAgent.materialize_files import materialize_coder_files
 from Agents.CodingAgent.Agents.DesignAgent.design_agent import design_agent
 from Agents.CodingAgent.Agents.ExecuteAgent.executor_agent import executor_agent
+from Agents.CodingAgent.Agents.FileReviewerAgent.file_reviewer_agent import file_reviewer_agent
 from Agents.CodingAgent.Agents.MLSupervisorAgent.ml_supervisor_agent import ml_supervisor_agent
 from Agents.CodingAgent.Agents.PlanAgent.plan_agent import planner_agent
 from Agents.CodingAgent.Agents.ResearchAgent.research_agent import research_agent
@@ -18,6 +19,7 @@ from Agents.CodingAgent.route.backend_engineer_router import backend_engineer_ro
 from Agents.CodingAgent.route.code_router import coder_router
 from Agents.CodingAgent.route.design_router import design_router
 from Agents.CodingAgent.route.execute_router import execute_router
+from Agents.CodingAgent.route.file_review_router import file_review_router
 from Agents.CodingAgent.route.materialize_router import materialize_router
 from Agents.CodingAgent.route.ml_supervisor_router import ml_supervisor_router
 from Agents.CodingAgent.route.research_router import research_router
@@ -35,6 +37,7 @@ workflow.add_node("BackendEngineer", backend_engineer_agent)
 workflow.add_node("MLSupervisor", ml_supervisor_agent)
 workflow.add_node("Coder", coding_agent)
 workflow.add_node("FILE_MATERIALIZER", materialize_coder_files)
+workflow.add_node("FileReviewer", file_reviewer_agent)  # Per-file lightweight review
 workflow.add_node("Reviewer", review_agent)
 workflow.add_node("Executor", executor_agent)
 workflow.add_node("Analyzer", analysis_agent)
@@ -138,6 +141,9 @@ workflow.add_conditional_edges(
     {
         "FILESYSTEM_TOOLS": "FILESYSTEM_TOOLS",
         "FILE_MATERIALIZER": "FILE_MATERIALIZER",
+        "FileReviewer": "FileReviewer",
+        "Reviewer": "Reviewer",
+        "Coder": "Coder",  # Self-loop for progress-only responses (retry)
     }
 )
 
@@ -156,7 +162,20 @@ workflow.add_conditional_edges(
     materialize_router,
     {
         "Coder": "Coder",
+        "FileReviewer": "FileReviewer",
         "Reviewer": "Reviewer",
+    }
+)
+
+workflow.add_conditional_edges(
+    "FileReviewer",
+    file_review_router,
+    {
+        "Coder": "Coder",
+        "Reviewer": "Reviewer",
+        "FILE_MATERIALIZER": "FILE_MATERIALIZER",
+        "FILESYSTEM_TOOLS": "FILESYSTEM_TOOLS",
+        "FileReviewer": "FileReviewer",
     }
 )
 

@@ -47,7 +47,11 @@ def main():
             "messages": [
                 HumanMessage(content=query)
             ],
-            "next_step": ""
+            "next_step": "",
+            # File-by-file pipeline defaults
+            "file_queue": [],
+            "current_file": "",
+            "file_retry_count": 0,
         }
 
         print(f"\n{'*' * 30} MultiAgentic Workflow started. {'*' * 30}\n")
@@ -59,25 +63,33 @@ def main():
             f"\tTask       : {query}"
         )
 
-        for event in app.stream(state):
+        config = {"recursion_limit": 10000}
+        try:
+            for event in app.stream(state, config):
 
-            for node_name, node_output in event.items():
+                for node_name, node_output in event.items():
 
-                print(f"\n{'=' * 60}")
-                print(f"Route -> {node_name}")
-                print(f"{'=' * 60}\n")
+                    print(f"\n{'=' * 60}")
+                    print(f"Route -> {node_name}")
+                    print(f"{'=' * 60}\n")
 
-                if "messages" in node_output:
+                    if "messages" in node_output:
 
-                    latest_message = node_output["messages"][-1]
+                        latest_message = node_output["messages"][-1]
+                        
+                        content_str = str(latest_message.content)
+                        if len(content_str) > 1000:
+                            print(content_str[:1000] + f"\n... [content truncated, total length: {len(content_str)} chars]")
+                        else:
+                            print(content_str)
 
-                    print(latest_message.content)
+                    if "next_step" in node_output:
 
-                if "next_step" in node_output:
+                        print(f"Next Step: {node_output['next_step']}")
 
-                    print(f"Next Step: {node_output['next_step']}")
-
-        print(f"\n{'*' * 30} MultiAgentic Workflow ended. {'*' * 30}\n")
+            print(f"\n{'*' * 30} MultiAgentic Workflow ended. {'*' * 30}\n")
+        except Exception as e:
+            print(f"\n[!] Workflow terminated early: {e}\n")
 
         # Beep to notify that the coding agent has finished
         winsound.Beep(1000, 500)  # frequency=1000 Hz, duration=500 ms

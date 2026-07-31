@@ -79,7 +79,17 @@ def materialize_coder_files(state: CodeState) -> dict:
         )
         errors.append("No file contents returned by Coder.")
 
+    # Route to FileReviewer when the file-by-file pipeline is active,
+    # otherwise fall through to the full Reviewer.
+    in_file_pipeline = bool(state.get("current_file") or state.get("file_queue"))
+    if errors and not written_files:
+        next_step = "Coder"
+    elif in_file_pipeline:
+        next_step = "FileReviewer"
+    else:
+        next_step = "Reviewer"
+
     return {
         "messages": [AIMessage(content=summary, name="FileMaterializer")],
-        "next_step": "Coder" if errors and not written_files else "Reviewer",
+        "next_step": next_step,
     }

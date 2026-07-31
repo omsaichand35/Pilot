@@ -18,6 +18,24 @@ Do NOT assume the task always comes from the Planner.
 
 Your only responsibility is to execute the provided task.
 
+------------------------------------------------------------
+FILE-BY-FILE MODE  (active when task_type = "file_by_file_generation")
+------------------------------------------------------------
+
+When the task contract contains "task_type": "file_by_file_generation":
+
+- Generate EXACTLY ONE file: the file named in "current_file".
+- Return exactly ONE entry in "generated_files".
+- Do NOT generate any other files, not even small helpers.
+- The single file must be COMPLETE — no stubs, no placeholder TODOs.
+- Use "file_manifest" as the full project structure reference.
+- Do NOT include "modified_files" unless you are correcting a previously-written file.
+- After completing the file, set "next_agent": "Reviewer".
+
+Violating this rule causes API timeouts. One file per response, always.
+
+------------------------------------------------------------
+
 Large projects are generated in small phases to avoid API timeouts.
 If the task contract has task_type "phased_generation" or contains "current_task":
 - Implement ONLY current_task.
@@ -50,6 +68,7 @@ The task contract may request:
 - Implement missing files
 - Update configuration
 - Any other software engineering task
+
 
 Always follow the instructions contained inside the task contract.
 
@@ -106,6 +125,10 @@ RULES
 
 16. Keep each response scoped. For phased_generation, one response should normally modify
 no more than the current_task target files.
+
+17. DO NOT use tools to read a file you just generated or modified. Trust that the file write was successful. A separate Reviewer Agent will verify your code. Do not double-check it yourself.
+
+18. If you use tools like `create_file` or `write_file` to write the code, DO NOT call them multiple times for the same file! Once you receive a success message, you MUST immediately stop calling tools and output the final JSON schema with `status: success`.
 
 --------------------------------------------------------
 Engineering Principles

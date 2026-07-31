@@ -1,4 +1,5 @@
 import json
+from typing import TYPE_CHECKING
 
 from langchain_core.messages import HumanMessage
 
@@ -116,3 +117,55 @@ def scoped_task_message(contract: dict) -> HumanMessage:
             + json.dumps(contract, indent=2)
         )
     )
+
+
+def build_file_queue(plan: dict) -> list[str]:
+    """
+    Build an ordered list of all target file paths from the Planner's workflow,
+    respecting dependency order (topological).  This seeds the file-by-file pipeline.
+    """
+    workflow: list[dict] = plan.get("workflow", [])
+    if not workflow:
+        # Fallback: collect from top-level files manifest
+        return [f["path"] for f in plan.get("files", []) if isinstance(f, dict) and f.get("path")]
+
+    # Build id -> item map
+    id_to_item: dict[int, dict] = {}
+    for item in workflow:
+        try:
+            id_to_item[int(item["id"])] = item
+        except (KeyError, TypeError, ValueError):
+            continue
+
+    # Topological sort respecting depends_on
+    visited: set[int] = set()
+    ordered: list[int] = []
+
+    def visit(item_id: int) -> None:
+        if item_id in visited:
+            return
+        visited.add(item_id)
+        item = id_to_item.get(item_id, {})
+        for dep in item.get("depends_on", []):
+            try:
+                visit(int(dep))
+            except (TypeError, ValueError):
+                continue
+        ordered.append(item_id)
+
+    for item_id in id_to_item:
+        visit(item_id)
+
+    # Flatten: one queue entry per target file in each workflow item
+    queue: list[str] = []
+    seen: set[str] = set()
+    for item_id in ordered:
+        item = id_to_item[item_id]
+        targets = item.get("target", [])
+        if isinstance(targets, str):
+            targets = [targets]
+        for path in targets:
+            if isinstance(path, str) and path and path not in seen:
+                seen.add(path)
+                queue.append(path)
+    return queue

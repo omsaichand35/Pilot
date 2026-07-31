@@ -38,7 +38,7 @@ def _compact_message(message):
             compact_files.append({
                 "path": file_info.get("path", ""),
                 "language": file_info.get("language", ""),
-                "content_length": len(file_info.get("content", "")),
+                "content": file_info.get("content", ""),
             })
         compact_payload[key] = compact_files
 

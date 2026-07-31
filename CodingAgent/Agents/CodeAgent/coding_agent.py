@@ -11,6 +11,7 @@ from Agents.CodingAgent.tools.registry import ALL_TOOLS
 from Agents.CodingAgent.tools.workspace import Workspace
 from Agents.CodingAgent.utils.json_parser import parse_json_from_llm
 from Agents.CodingAgent.utils.plan_execution import (
+    build_file_queue,
     completed_workflow_ids,
     latest_plan,
     next_workflow_item,
@@ -211,6 +212,69 @@ def _scoped_generation_messages(state: CodeState) -> list | None:
     messages.append(project_context_message(target_paths))
     return messages
 
+
+def _single_file_message(state: CodeState, file_path: str) -> HumanMessage:
+    """
+    Build a tightly-scoped HumanMessage for one file only.
+    Uses the Planner's plan to find what the file should do.
+    """
+    plan = latest_plan(state)
+    purpose = ""
+    file_manifest = []
+
+    if plan:
+        file_manifest = plan.get("files", [])
+        for item in plan.get("workflow", []):
+            targets = item.get("target", [])
+            if isinstance(targets, str):
+                targets = [targets]
+            if file_path in targets:
+                purpose = item.get("description", item.get("task", ""))
+                break
+
+    contract = {
+        "task_type": "file_by_file_generation",
+        "objective": plan.get("objective", "") if plan else "",
+        "current_file": file_path,
+        "purpose": purpose,
+        "file_manifest": file_manifest,
+        "constraints": [
+            "Generate ONLY the file listed in current_file.",
+            "Return exactly one entry in generated_files.",
+            "Do NOT generate any other files.",
+            "The file must be complete — no stubs, no TODOs that break functionality.",
+            "Use the file_manifest as the source of truth for project structure.",
+        ],
+    }
+
+    original_request = ""
+    for message in state["messages"]:
+        if getattr(message, "type", "") == "human":
+            original_request = getattr(message, "content", "")
+            break
+
+    lines = []
+    if original_request:
+        lines.append(f"Original project request:\n{original_request}\n")
+    lines.append(
+        "FILE-BY-FILE MODE ACTIVE.\n"
+        "Generate ONLY the following single file. "
+        "Do not generate any other files in this response.\n\n"
+        + json.dumps(contract, indent=2)
+    )
+    return HumanMessage(content="\n".join(lines))
+
+
+def _should_use_file_by_file(state: CodeState) -> bool:
+    """Return True when the file-by-file pipeline is or should be active."""
+    if state.get("current_file"):
+        return True
+    if state.get("file_queue"):
+        return True
+    plan = latest_plan(state)
+    return bool(plan)
+
+
 def coding_agent(state: CodeState) -> dict:
     """ This agent is responsible for coding the project."""
     payload = _latest_json_message(state)
@@ -218,10 +282,53 @@ def coding_agent(state: CodeState) -> dict:
     if auto_fix:
         return {
             "messages": [AIMessage(content=json.dumps(auto_fix), name="Coder")],
-            "next_step": "Reviewer"
+            "next_step": "FileReviewer"
         }
 
-    prompt = SystemMessage(content = CODER_PROMPT)
+    # ----------------------------------------------------------------
+    # FILE-BY-FILE PIPELINE
+    # ----------------------------------------------------------------
+    queue: list[str] = list(state.get("file_queue", []))
+    current_file: str = state.get("current_file", "")
+
+    # Seed the queue on first entry if a Planner plan exists
+    if not queue and not current_file:
+        plan = latest_plan(state)
+        if plan:
+            queue = build_file_queue(plan)
+
+    # Pop the next file from the queue if we don't have a current file
+    state_updates: dict = {}
+    if not current_file and queue:
+        current_file = queue.pop(0)
+        state_updates["file_queue"] = queue
+        state_updates["current_file"] = current_file
+        state_updates["file_retry_count"] = 0
+    elif current_file:
+        # Retrying the same file — keep queue unchanged
+        state_updates["file_queue"] = queue
+
+    if current_file:
+        # Single-file mode: build a focused contract for exactly this file
+        prompt = SystemMessage(content=CODER_PROMPT)
+        single_file_msg = _single_file_message(state, current_file)
+        project_ctx = project_context_message([current_file])
+        designer_context = _designer_context_message(state)
+        messages = [prompt, single_file_msg, project_ctx]
+        if designer_context:
+            messages.append(designer_context)
+        response = safe_llm_invoke(coding_llm, messages)
+        response.name = "Coder"
+        return {
+            "messages": [response],
+            "next_step": "FileReviewer",
+            **state_updates,
+        }
+
+    # ----------------------------------------------------------------
+    # FALLBACK: legacy full-context mode (no plan / non-phased task)
+    # ----------------------------------------------------------------
+    prompt = SystemMessage(content=CODER_PROMPT)
     messages = [prompt]
     scoped_messages = None
     if not isinstance(payload, dict) or not (

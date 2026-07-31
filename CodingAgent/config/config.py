@@ -14,6 +14,38 @@ llm = ChatOpenAI(
     timeout=120.0
 )
 
+review_llm = ChatOpenAI(
+    base_url="https://integrate.api.nvidia.com/v1",
+    api_key=os.getenv("NVIDIA_API_KEY"),
+    model="nvidia/nemotron-3-ultra-550b-a55b",
+    temperature=0.5,
+    top_p=0.95,
+    max_tokens=16384,
+    max_retries=6,
+    timeout=120.0
+)
+
+test_llm = ChatOpenAI(
+    base_url="https://integrate.api.nvidia.com/v1",
+    api_key=os.getenv("NVIDIA_API_KEY"),
+    model="nvidia/nemotron-3-ultra-550b-a55b",
+    temperature=0.5,
+    top_p=0.95,
+    max_tokens=16384,
+    max_retries=6,
+    timeout=120.0
+)
+
+doc_llm = ChatOpenAI(
+    base_url="https://integrate.api.nvidia.com/v1",
+    api_key=os.getenv("NVIDIA_API_KEY"),
+    model="nvidia/nemotron-3-ultra-550b-a55b",
+    temperature=0.5,
+    top_p=0.95,
+    max_tokens=16384,
+    max_retries=6,
+    timeout=120.0
+)
 
 def safe_llm_invoke(llm_instance, messages, retries=5, initial_delay=2.0):
     """
