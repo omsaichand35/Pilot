@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake and Ladder Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="game-container" role="application" aria-label="Snake and Ladder Game">
+        <header class="header-bar">
+            <h1 class="game-title">Snake & Ladder</h1>
+            <div class="turn-indicator" aria-live="polite" aria-atomic="true">
+                <span class="turn-label">Current Turn:</span>
+                <span id="current-player-name" class="player-name">Player 1</span>
+                <span id="current-player-token" class="player-token-indicator" aria-hidden="true"></span>
+            </div>
+            <button id="dice-btn" class="dice-btn" aria-label="Roll dice" type="button">
+                <span class="dice-face" aria-hidden="true">
+                    <span id="dice-value" class="dice-value">1</span>
+                </span>
+                <span class="dice-label">Roll</span>
+            </button>
+        </header>
+        
+        <main class="main-content">
+            <section class="board-section" aria-label="Game Board">
+                <div id="board" class="board-grid" role="grid" aria-label="100 cells numbered 1 to 100"></div>
+            </section>
+            
+            <aside class="sidebar" aria-label="Players">
+                <h2 class="sidebar-title">Players</h2>
+                <div id="player-list" class="player-list" role="list"></div>
+                <button id="reset-btn" class="reset-btn" type="button" aria-label="Reset game">New Game</button>
+            </aside>
+        </main>
+    </div>
+
+    <div id="winner-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="winner-title" hidden>
+        <div class="modal-content">
+            <h2 id="winner-title" class="modal-title">Winner!</h2>
+            <div class="winner-announcement" aria-live="assertive">
+                <span id="winner-name" class="winner-name"></span>
+                <span class="winner-text"> wins!</span>
+            </div>
+            <div class="winner-token" id="winner-token" aria-hidden="true"></div>
+            <button id="play-again-btn" class="play-again-btn" type="button">Play Again</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
